@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  supabase-db:
+    image: supabase/postgres:15
+    container_name: supabase-db
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - supabase-data:/var/lib/postgresql/data
+
+  supabase-api:
+    image: supabase/supabase:latest
+    container_name: supabase-api
+    environment:
+      SUPABASE_DB_URL: postgres://${DB_USER}:${DB_PASSWORD}@supabase-db:5432/${DB_NAME}
+    depends_on:
+      - supabase-db
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: .
+    container_name: it-inventory-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+    depends_on:
+      - supabase-api
+
+volumes:
+  supabase-data:
